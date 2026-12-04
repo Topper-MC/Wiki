@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useId, useState } from 'react';
 import { Card } from 'fumadocs-ui/components/card';
-import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock';
+import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock.core';
+import type { HighlighterCore } from 'shiki';
 import {
   Button,
   Checkbox,
@@ -19,6 +20,31 @@ import {
   SelectValue,
 } from '@/components/ui';
 import { generators, type GeneratorName } from './codegen';
+
+// shortcut: only the languages the forms emit are bundled, the full Shiki bundle ships every
+// grammar (~11 MB in dist). Add a language here when a form starts emitting it.
+let highlighter: Promise<HighlighterCore> | undefined;
+function getHighlighter(): Promise<HighlighterCore> {
+  highlighter ??= (async () => {
+    const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, yaml, json, light, dark] =
+      await Promise.all([
+        import('shiki/core'),
+        import('shiki/engine/javascript'),
+        import('shiki/langs/yaml.mjs'),
+        import('shiki/langs/json.mjs'),
+        import('shiki/themes/github-light.mjs'),
+        import('shiki/themes/github-dark.mjs'),
+      ]);
+    return createHighlighterCore({
+      langs: [yaml.default, json.default],
+      themes: [light.default, dark.default],
+      engine: createJavaScriptRegexEngine(),
+    });
+  })();
+  return highlighter;
+}
+
+const codeTheme = { themes: { light: 'github-light', dark: 'github-dark' } };
 
 interface FormState {
   values: Record<string, unknown>;
@@ -81,6 +107,8 @@ export function ConfigForm({
               <DynamicCodeBlock
                 lang={codeLang ?? 'yaml'}
                 code={code}
+                highlighter={getHighlighter}
+                options={codeTheme}
                 codeblock={{ title: codeTitle, allowCopy: true }}
               />
             </div>

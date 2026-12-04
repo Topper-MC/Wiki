@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
-@import "fumapress/css/preset.css";
+@import "@fumapress/astro/css/preset.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
@@ -10,7 +10,7 @@
 
 @theme {
   --font-mono: "JetBrains Mono", monospace;
-  --default-font-family: "Geist", sans-serif;
+  --default-font-family: "Geist Variable", sans-serif;
 }
 
 @theme inline {

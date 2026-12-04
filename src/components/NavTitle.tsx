@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { usePathname } from 'fumadocs-core/framework';
-import { ProjectIcon, getProjectFromPathname } from '@/lib/projects';
+import { resolveProjectIcon, getProjectFromPathname } from '@/lib/projects';
 
 export function NavTitle(): React.JSX.Element {
   const pathname = usePathname();
@@ -10,7 +10,7 @@ export function NavTitle(): React.JSX.Element {
 
   return (
     <>
-      <ProjectIcon project={current.id} className="size-5" />
+      {resolveProjectIcon(current.id, 'size-5')}
       <span>{current.title}</span>
     </>
   );

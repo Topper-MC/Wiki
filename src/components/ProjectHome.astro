@@ -1,0 +1,67 @@
+---
+import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
+import { getPressContext } from "@fumapress/astro/runtime";
+import { buttonVariants } from "fumadocs-ui/components/ui/button";
+import { getProject, type ProjectKey } from "@/lib/projects";
+
+interface Props {
+  project: ProjectKey;
+}
+
+const project = getProject(Astro.props.project);
+const ctx = getPressContext();
+---
+
+<HomeLayout title={project.title} description={project.tagline}>
+  <main class="flex flex-col w-full max-w-[1400px] flex-1 px-4 py-6 mx-auto">
+    {/* Hero Section */}
+    <section class="py-16 text-center">
+      <div class="max-w-3xl mx-auto flex flex-col items-center">
+        <img
+          src={project.logo}
+          alt={`${project.title} Logo`}
+          class="w-28 h-28 mb-6 object-contain drop-shadow"
+        />
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">{project.title}</h1>
+        <p class="text-lg md:text-xl text-fd-muted-foreground mb-8">{project.tagline}</p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          {
+            project.actions.map((action) => (
+              <a
+                href={ctx.withBase(action.href)}
+                class={buttonVariants({
+                  color: action.primary ? "primary" : "outline",
+                  className: "px-6 py-2.5 text-sm font-medium",
+                })}
+              >
+                {action.text}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {/* Features Grid */}
+    <section class="py-6 w-full">
+      <div class="max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 @container">
+          {
+            project.features.map((feature) => (
+              <div
+                data-card
+                class="block rounded-xl border bg-fd-card p-4 text-fd-card-foreground transition-colors @max-lg:col-span-full"
+              >
+                <div class="not-prose mb-2 w-fit shadow-md rounded-lg border bg-fd-muted p-1.5 text-fd-muted-foreground">
+                  <span class="text-2xl">{feature.icon}</span>
+                </div>
+                <h3 class="not-prose mb-1 text-sm font-medium">{feature.title}</h3>
+                <p class="my-0! text-sm text-fd-muted-foreground">{feature.description}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+</HomeLayout>

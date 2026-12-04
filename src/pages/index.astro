@@ -1,0 +1,49 @@
+---
+import HomeLayout from "@fumapress/astro/components/HomeLayout.astro";
+import { getPressContext } from "@fumapress/astro/runtime";
+import { PROJECTS, PROJECT_LOGOS } from "@/lib/projects";
+
+const ctx = getPressContext();
+const description = "Welcome to the documentation hub for Topper and its ecosystem plugins.";
+---
+
+<HomeLayout title="Topper Wiki Portal" description={description}>
+  <main class="flex flex-col w-full max-w-[1400px] flex-1 px-4 py-6 mx-auto">
+    {/* Hero Header */}
+    <section class="py-16 text-center">
+      <div class="max-w-3xl mx-auto flex flex-col items-center">
+        <img
+          src={PROJECT_LOGOS.topper}
+          alt="Topper Logo"
+          class="w-24 h-24 mb-6 object-contain drop-shadow"
+        />
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-fd-border bg-fd-secondary/50 text-xs font-medium text-fd-muted-foreground mb-6">
+          <span>Minecraft Server Documentation Hub</span>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">Topper Wiki Portal</h1>
+        <p class="text-lg md:text-xl text-fd-muted-foreground">{description}</p>
+      </div>
+    </section>
+
+    {/* Portal Grid */}
+    <section class="py-6 w-full">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 @container">
+        {
+          PROJECTS.map((project) => (
+            <a
+              href={ctx.withBase(project.url)}
+              data-card
+              class="block rounded-xl border bg-fd-card p-4 text-fd-card-foreground transition-colors @max-lg:col-span-full hover:bg-fd-accent/80"
+            >
+              <div class="not-prose mb-2 w-fit shadow-md rounded-lg border bg-fd-muted p-1.5 text-fd-muted-foreground">
+                <img src={project.logo} alt={`${project.title} Logo`} class="size-8 object-contain" />
+              </div>
+              <h3 class="not-prose mb-1 text-sm font-medium">{project.title}</h3>
+              <p class="my-0! text-sm text-fd-muted-foreground">{project.description}</p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</HomeLayout>

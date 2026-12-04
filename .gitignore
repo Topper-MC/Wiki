@@ -4,7 +4,6 @@ build/
 
 # generated types & cache
 .astro/
-.docusaurus/
 
 # dependencies
 node_modules/
