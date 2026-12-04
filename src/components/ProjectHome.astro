@@ -10,6 +10,7 @@ interface Props {
 
 const project = getProject(Astro.props.project);
 const ctx = getPressContext();
+const href = (url: string) => (url.startsWith("/") ? ctx.withBase(url) : url);
 ---
 
 <HomeLayout title={project.title} description={project.tagline}>
@@ -28,7 +29,7 @@ const ctx = getPressContext();
           {
             project.actions.map((action) => (
               <a
-                href={ctx.withBase(action.href)}
+                href={href(action.href)}
                 class={buttonVariants({
                   color: action.primary ? "primary" : "outline",
                   className: "px-6 py-2.5 text-sm font-medium",
