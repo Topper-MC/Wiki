@@ -13,11 +13,6 @@ export default defineConfig({
   // pages are built as directories: without this the sidebar links lose the trailing slash and
   // every navigation pays a 301 redirect from GitHub Pages
   trailingSlash: "always",
-  // the router fetches a page on click; fetch it on hover instead so the swap is immediate
-  prefetch: {
-    prefetchAll: true,
-    defaultStrategy: "hover",
-  },
   integrations: [
     press({
       collections: { docs: { dir: "content/docs" } },
