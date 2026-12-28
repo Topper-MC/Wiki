@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useId, useState } from 'react';
 import { Card } from 'fumadocs-ui/components/card';
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock.core';
+import { createShikiHighlighter } from 'fumadocs-core/highlight/shiki';
 import type { HighlighterCore } from 'shiki';
 import {
   Button,
@@ -45,6 +46,7 @@ function getHighlighter(): Promise<HighlighterCore> {
 }
 
 const codeTheme = { themes: { light: 'github-light', dark: 'github-dark' } };
+const codeHighlighter = createShikiHighlighter(getHighlighter, codeTheme);
 
 interface FormState {
   values: Record<string, unknown>;
@@ -107,8 +109,7 @@ export function ConfigForm({
               <DynamicCodeBlock
                 lang={codeLang ?? 'yaml'}
                 code={code}
-                highlighter={getHighlighter}
-                options={codeTheme}
+                highlighter={codeHighlighter}
                 codeblock={{ title: codeTitle, allowCopy: true }}
               />
             </div>
