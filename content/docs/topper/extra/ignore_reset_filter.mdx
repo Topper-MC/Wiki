@@ -1,32 +1,39 @@
 ---
 title: Ignore & Reset Filter
-description: Skip or reset leaderboard updates with permission, ban, OP, and PlaceholderAPI filters.
+description: Skip updates or reset values for specific players using filters.
 ---
 
-Filters control what happens to a player's entry when Topper updates the leaderboard.
+You can use `ignore-filter` to skip updating the value of a player. The player will keep their current value on the
+leaderboard.
 
-- `ignore-filter` skips the update, keeping the player's current value frozen on the leaderboard.
-- `reset-filter` resets the player's value to `null`, removing them from the leaderboard until the filter no longer matches.
+You can use `reset-filter` to reset the value of a player. The player will be removed from the leaderboard until the
+value is updated again.
 
-If both a reset filter and an ignore filter match the same player, `reset-filter` takes precedence.
+If a player matches both `ignore-filter` and `reset-filter`, `reset-filter` will be used.
 
 ## Filter Format
 
-Each filter is written as `<type>:<value>`, or just `<type>` for filters that do not need a value.
-Type names are case-insensitive.
+You can write a filter in the following format:
 
-Multiple filters in the same list are checked together. If any filter matches, the list applies.
-When at least one filter is configured, an entry is only updated normally if a configured filter evaluates to `false`
-and no reset or ignore filter evaluates to `true`. If every filter returns an unknown result (for example, a permission
-check on an offline player), the entry is skipped.
+```
+<type>:<value>
+```
+
+Some filters do not need a value, so you can just write `<type>`.
+
+You can also add multiple filters to a list. If a player matches any filter in the list, the setting will be applied.
 
 ## Filter Types
 
 ### Permission
 
-Checks whether the player has the given permission node.
+You can use the `permission` filter to match players who have a specific permission.
 
-Aliases: `permission`, `perm`
+```
+permission:<permission>
+```
+
+You can also use `perm` instead of `permission`.
 
 ```yaml {5-6}
 holders:
@@ -37,14 +44,11 @@ holders:
       - permission:topper.exclude
 ```
 
-The legacy `ignore-permission` and `reset-permission` settings are equivalent to adding
-`permission:<node>` to the corresponding filter list.
+You can still use `ignore-permission` and `reset-permission`. They are equivalent to `permission:<permission>`.
 
 ### Banned
 
-Checks whether the player is banned. It does not take a value.
-
-Aliases: `banned`, `ban`
+You can use the `banned` filter to match banned players.
 
 ```yaml {5}
 holders:
@@ -54,11 +58,11 @@ holders:
     reset-filter: banned
 ```
 
+You can also use `ban` instead of `banned`.
+
 ### Operator
 
-Checks whether the player is an operator. It does not take a value.
-
-Aliases: `opped`, `op`, `operator`
+You can use the `opped` filter to match players who are operators.
 
 ```yaml {5}
 holders:
@@ -68,12 +72,23 @@ holders:
     ignore-filter: opped
 ```
 
+You can also use `op` or `operator` instead of `opped`.
+
 ### PlaceholderAPI
 
-Checks whether a [PlaceholderAPI](https://placeholderapi.com/) placeholder returns a boolean value.
-The placeholder value must be recognized as a boolean by PlaceholderAPI.
+> [!NOTE]
+> Requires [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)
 
-Aliases: `placeholderapi`, `placeholder`, `papi`
+You can use the `placeholderapi` filter to match players based on a PlaceholderAPI placeholder.
+
+```
+placeholderapi:<placeholder>
+```
+
+You can also use `placeholder` or `papi` instead of `placeholderapi`.
+
+The placeholder must return the `true` or `false` value that you set in PlaceholderAPI's `config.yml` under
+`boolean.true` and `boolean.false`.
 
 ```yaml {5-7}
 holders:
@@ -85,12 +100,11 @@ holders:
       - placeholderapi:!%another_placeholder%
 ```
 
-Prefix the placeholder with `~`, `-`, or `!` to negate the check. The negated filter matches when the
-placeholder returns `false`.
+You can add `~`, `-`, or `!` before the placeholder to match when it returns `false` instead.
 
 ## Examples
 
-### Combine Ignore and Reset Filters
+### Ignore & Reset
 
 ```yaml {5-8}
 holders:
@@ -103,9 +117,7 @@ holders:
       - permission:topper.exclude
 ```
 
-### Use the Permission Shorthand
-
-The existing `ignore-permission` and `reset-permission` settings can be used together with the new settings:
+### Permission Settings
 
 ```yaml {5-6}
 holders:
