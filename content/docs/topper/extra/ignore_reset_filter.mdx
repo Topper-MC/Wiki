@@ -1,0 +1,117 @@
+---
+title: Ignore & Reset Filter
+description: Skip or reset leaderboard updates with permission, ban, OP, and PlaceholderAPI filters.
+---
+
+Filters control what happens to a player's entry when Topper updates the leaderboard.
+
+- `ignore-filter` skips the update, keeping the player's current value frozen on the leaderboard.
+- `reset-filter` resets the player's value to `null`, removing them from the leaderboard until the filter no longer matches.
+
+If both a reset filter and an ignore filter match the same player, `reset-filter` takes precedence.
+
+## Filter Format
+
+Each filter is written as `<type>:<value>`, or just `<type>` for filters that do not need a value.
+Type names are case-insensitive.
+
+Multiple filters in the same list are checked together. If any filter matches, the list applies.
+When at least one filter is configured, an entry is only updated normally if a configured filter evaluates to `false`
+and no reset or ignore filter evaluates to `true`. If every filter returns an unknown result (for example, a permission
+check on an offline player), the entry is skipped.
+
+## Filter Types
+
+### Permission
+
+Checks whether the player has the given permission node.
+
+Aliases: `permission`, `perm`
+
+```yaml {5-6}
+holders:
+  jump:
+    type: statistic
+    statistic: jump
+    ignore-filter:
+      - permission:topper.exclude
+```
+
+The legacy `ignore-permission` and `reset-permission` settings are equivalent to adding
+`permission:<node>` to the corresponding filter list.
+
+### Banned
+
+Checks whether the player is banned. It does not take a value.
+
+Aliases: `banned`, `ban`
+
+```yaml {5}
+holders:
+  jump:
+    type: statistic
+    statistic: jump
+    reset-filter: banned
+```
+
+### Operator
+
+Checks whether the player is an operator. It does not take a value.
+
+Aliases: `opped`, `op`, `operator`
+
+```yaml {5}
+holders:
+  jump:
+    type: statistic
+    statistic: jump
+    ignore-filter: opped
+```
+
+### PlaceholderAPI
+
+Checks whether a [PlaceholderAPI](https://placeholderapi.com/) placeholder returns a boolean value.
+The placeholder value must be recognized as a boolean by PlaceholderAPI.
+
+Aliases: `placeholderapi`, `placeholder`, `papi`
+
+```yaml {5-7}
+holders:
+  jump:
+    type: statistic
+    statistic: jump
+    ignore-filter:
+      - placeholderapi:%some_placeholder%
+      - placeholderapi:!%another_placeholder%
+```
+
+Prefix the placeholder with `~`, `-`, or `!` to negate the check. The negated filter matches when the
+placeholder returns `false`.
+
+## Examples
+
+### Combine Ignore and Reset Filters
+
+```yaml {5-8}
+holders:
+  money:
+    type: placeholder
+    placeholder: "%vault_eco_balance%"
+    reset-filter:
+      - banned
+    ignore-filter:
+      - permission:topper.exclude
+```
+
+### Use the Permission Shorthand
+
+The existing `ignore-permission` and `reset-permission` settings can be used together with the new settings:
+
+```yaml {5-6}
+holders:
+  jump:
+    type: statistic
+    statistic: jump
+    ignore-permission: exclude.permission
+    reset-permission: reset.permission
+```

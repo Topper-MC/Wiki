@@ -9,6 +9,6 @@
     "npc",
     "playtime",
     "value_display",
-    "migrate_v2"
+    "ignore_reset_filter"
   ]
 }
