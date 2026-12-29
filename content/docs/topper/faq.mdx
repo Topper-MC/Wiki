@@ -22,6 +22,12 @@ For those who are using `statistic` placeholder in the
 to either enable `online` option or check out the built-in
 [Statistic Provider](/topper/provider/statistic/).
 
+## How can I optimize Topper?
+
+Topper's default settings work well for most servers, so you usually do not need to optimize it. You only need to tune Topper if you have a high number of players, holders, or saved leaderboard entries, or if profiling shows that Topper uses a lot of time or resources.
+
+If you need to optimize, start with SQLite for local file storage and enable WAL mode in the database config. See the [Performance guide](/topper/config/#performance-guide) for the recommended settings and examples.
+
 ## My name isn't appearing in the Top Holder after I set it up
 
 As Topper only registers players when they join the server, the issue can be

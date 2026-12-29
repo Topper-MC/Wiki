@@ -1,6 +1,6 @@
 ---
 title: Config
-description: Configure Topper's storage backends, holders, and leaderboard settings for your Minecraft server.
+description: Configure Topper's storage backends, holders, leaderboard settings, and performance tuning.
 ---
 
 
@@ -12,7 +12,8 @@ description: Configure Topper's storage backends, holders, and leaderboard setti
 
 ```yaml
 
-# Available: FLAT, YAML, JSON, SQLITE, NEW-SQLITE, MYSQL
+# Available: FLAT, YAML, JSON, SQLITE, MYSQL
+# SQLITE is recommended for most servers
 storage-type: yaml
 
 # The settings for the Top Holders
@@ -37,7 +38,7 @@ task:
     # How many ticks should the plugin wait before applying the updated value to the entry
     # Since the holder is updated partially, this is useful to prevent the plugin from applying the value too early
     # and to allow the plugin to apply the value in larger batches, creating the illusion of a single update
-    set-delay: 20
+    set-delay: 0
 ```
 
   </Tab>
@@ -71,7 +72,7 @@ task:
       // How many ticks should the plugin wait before applying the updated value to the entry
       // Since the holder is updated partially, this is useful to prevent the plugin from applying the value too early
       // and to allow the plugin to apply the value in larger batches, creating the illusion of a single update
-      "set-delay": 20
+      "set-delay": 0
     }
   }
 }
@@ -79,3 +80,151 @@ task:
 
   </Tab>
 </Tabs>
+
+## Performance guide
+
+> [!NOTE]
+> By default, you do not need to worry about optimizing Topper. The default settings work fine for most servers. You only need to tune these options if you have a high number of players, holders, or saved leaderboard entries, or if profiling shows that Topper uses a lot of time or resources.
+
+### Use SQLite for local file storage
+
+SQLite stores all leaderboard data in local database files in the plugin folder. It is the recommended storage backend for local file storage, especially if you have a large leaderboard or a lot of saved players.
+
+<Tabs groupId="platform" items={['SpigotMC', 'FabricMC']}>
+  <Tab value="SpigotMC">
+
+```yaml
+storage-type: sqlite
+```
+
+  </Tab>
+  <Tab value="FabricMC">
+
+```jsonc
+{
+  "storage-type": "sqlite"
+}
+```
+
+  </Tab>
+</Tabs>
+
+Flat file storage (`flat`, `json`, `yaml`) rewrites the whole file on save, so it gets slower as you store more players. If you must use flat storage, prefer `json` over `yaml`.
+
+### Enable WAL mode for SQLite
+
+Add these settings to your database config:
+
+<Tabs groupId="platform" items={['SpigotMC', 'FabricMC']}>
+  <Tab value="SpigotMC">
+
+In `plugins/Topper/database.yml`:
+
+```yaml
+client-properties:
+  journal_mode: WAL
+  synchronous: NORMAL
+  busy_timeout: 5000
+```
+
+  </Tab>
+  <Tab value="FabricMC">
+
+In `config/topper/database.json`:
+
+```jsonc
+{
+  "client-properties": {
+    "journal_mode": "WAL",
+    "synchronous": "NORMAL",
+    "busy_timeout": 5000
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+Restart the server after saving. These settings make SQLite saves much faster.
+
+### Save in batches
+
+Saving less often with a bigger batch is faster:
+
+<Tabs groupId="platform" items={['SpigotMC', 'FabricMC']}>
+  <Tab value="SpigotMC">
+
+```yaml
+task:
+  save:
+    delay: 20
+    entry-per-tick: 200
+```
+
+  </Tab>
+  <Tab value="FabricMC">
+
+```jsonc
+{
+  "task": {
+    "save": {
+      "delay": 20,
+      "entry-per-tick": 200
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+- `delay` — wait this many ticks between saves (`20` ticks is about 1 second).
+- `entry-per-tick` — how many changed entries can be saved in one run.
+
+Change both together. If you raise `delay`, also raise `entry-per-tick`, or changed entries will build up.
+
+### Update settings
+
+The default update settings are fine for most servers. If updates cause lag or you have many online players, you can tune them:
+
+<Tabs groupId="platform" items={['SpigotMC', 'FabricMC']}>
+  <Tab value="SpigotMC">
+
+```yaml
+task:
+  update:
+    entry-per-tick: 10
+    delay: 0
+    max-skips: 1
+    set-delay: 0
+```
+
+  </Tab>
+  <Tab value="FabricMC">
+
+```jsonc
+{
+  "task": {
+    "update": {
+      "entry-per-tick": 10,
+      "delay": 0,
+      "max-skips": 1,
+      "set-delay": 0
+    }
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+- `entry-per-tick` — how many entries are refreshed per update run.
+- `delay` — wait this many ticks between update runs. Raise it if leaderboards do not need to refresh so often.
+- `max-skips` — moves on to other entries when one keeps failing to update.
+- `set-delay` — wait this many ticks before showing updated values; `0` shows them right away.
+
+If a holder uses an expensive placeholder and can safely run off the main thread, set `async: true` in that holder's settings. See [Asynchronous Provider](/topper/extra/provider/#asynchronous-provider).
+
+### Keep Topper updated
+
+Use a recent Topper build for the latest performance improvements.
