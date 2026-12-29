@@ -223,6 +223,14 @@ task:
 - `max-skips` — moves on to other entries when one keeps failing to update.
 - `set-delay` — wait this many ticks before showing updated values; `0` shows them right away.
 
+How to tune them:
+
+- Start with the defaults, change one setting at a time, and check performance after each change.
+- If Topper causes short lag spikes when updating, lower `entry-per-tick` to refresh fewer entries per run, or raise `delay` to update less often.
+- If leaderboard values feel stale or take too long to refresh, raise `entry-per-tick` (more entries refreshed per run) or lower `delay` (run updates more often).
+- If values change one by one on display, raise `set-delay` (for example to `20`) so updated values are shown together. Keep it at `0` if you want changes to appear immediately.
+- Leave `max-skips` at `1` unless you are working with a custom provider that fails to update specific entries.
+
 If a holder uses an expensive placeholder and can safely run off the main thread, set `async: true` in that holder's settings. See [Asynchronous Provider](/topper/extra/provider/#asynchronous-provider).
 
 ### Keep Topper updated
